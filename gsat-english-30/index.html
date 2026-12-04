@@ -35,6 +35,7 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.08;letter-spacing:-.02em;margin:
 .btn.pri:hover{filter:brightness(1.08)}
 .top .btn:not(.pri){background:transparent;color:#fff;border-color:#ffffff66}
 .set{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;color:#c9d6ea;font-size:14px;justify-content:flex-end}
+.set select{background:#ffffff14;color:#fff;border-color:#ffffff40;padding:4px 8px;font-size:15px}.set select option{color:#16223a}
 .set input{background:#ffffff14;color:#fff;border-color:#ffffff40;padding:4px 8px;font-size:15px}
 .ribbon{background:var(--paper);border-bottom:1px solid var(--line)}
 .ribbon h2,.sec h2{font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
@@ -139,6 +140,9 @@ code{background:var(--paper);padding:1px 6px;border-radius:4px;overflow-wrap:any
       <div class="set">
         <label>開始日 <input type="date" id="startD"></label>
         <label>考試日 <input type="date" id="examD"></label>
+        <label>發音 <select id="voice" style="max-width:12em"></select></label>
+        <label>語速 <select id="rate"><option value=".7">慢</option><option value=".9">正常</option><option value="1.05">快</option></select></label>
+        <button class="btn" id="vtest" type="button" style="min-height:34px;padding:2px 12px;font-size:14px">試聽</button>
       </div>
     </div>
   </div>
@@ -199,7 +203,24 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let D=[];
 let view={day:1,src:'day',days:[1],tab:'word',mode:'en',i:0,flip:false,deck:[],answers:{}};
 const speakSVG='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
-function speak(t){try{const u=new SpeechSynthesisUtterance(plain(t));u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+const TTS='speechSynthesis' in window?window.speechSynthesis:null;
+let VO=[],curU=null;
+function voiceScore(v){let s=0;const l=v.lang.replace('_','-').toLowerCase();if(l==='en-us')s+=30;else if(l==='en-gb')s+=20;else if(l.startsWith('en'))s+=10;if(/google|samantha|natural|neural|premium|enhanced/i.test(v.name))s+=8;if(v.localService)s+=2;return s}
+function loadVoices(){if(!TTS)return;VO=TTS.getVoices().filter(v=>/^en[-_]/i.test(v.lang)).sort((a,b)=>voiceScore(b)-voiceScore(a));const sel=$('#voice');if(!sel)return;sel.innerHTML=VO.length?VO.map((v,i)=>`<option value="${i}">${esc(v.name)} (${esc(v.lang)})</option>`).join(''):'<option value="">系統預設英文</option>';const k=VO.findIndex(v=>v.name===S.voice);sel.value=k>=0?k:(VO.length?0:'')}
+if(TTS){loadVoices();try{TTS.addEventListener('voiceschanged',loadVoices)}catch(e){TTS.onvoiceschanged=loadVoices}}
+function speak(t){
+  if(!TTS){return}
+  try{
+    if(!VO.length)loadVoices();
+    const u=new SpeechSynthesisUtterance(plain(t));
+    const v=VO.find(x=>x.name===S.voice)||VO[0];
+    if(v){u.voice=v;u.lang=v.lang.replace('_','-')}else u.lang='en-US';
+    u.rate=S.rate||.9;u.pitch=1;u.volume=1;
+    curU=u;
+    const go=()=>{TTS.resume();TTS.speak(u)};
+    if(TTS.speaking||TTS.pending){TTS.cancel();setTimeout(go,120)}else go();
+  }catch(e){}
+}
 const todayDay=()=>Math.min(30,Math.max(1,Math.floor((today()-parse(S.start))/864e5)+1));
 const reviewDays=n=>[n-1,n-3,n-7].filter(x=>x>=1);
 const wkey=(d,i)=>d+':'+i;
@@ -354,6 +375,11 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);
 });
 $('#startD').addEventListener('change',e=>{if(e.target.value){S.start=e.target.value;save();header();ribbon()}});
+$('#voice').addEventListener('change',e=>{const v=VO[+e.target.value];if(v){S.voice=v.name;save();speak('Hello! Let us practice English.')}});
+$('#rate').value=String(S.rate||.9);
+$('#rate').addEventListener('change',e=>{S.rate=+e.target.value;save()});
+$('#vtest').addEventListener('click',()=>speak('Good luck on your English exam!'));
+loadVoices();
 $('#examD').addEventListener('change',e=>{if(e.target.value){S.exam=e.target.value;save();header()}});
 const EXAM=[['詞彙題',10,'10 題'],['綜合測驗',10,'10 題'],['文意選填',10,'10 題'],['篇章結構',8,'4 題'],['閱讀測驗',24,'12 題'],['混合題',10,'1 組'],['中譯英',8,'2 題',1],['英文作文',20,'1 篇',1]];
 $('#exam').innerHTML=EXAM.map(([n,p,c,w])=>`<div class="er"><span>${n}</span><div><div class="t${w?' w':''}" style="width:${p/24*100}%"></div></div><em>${c}・${p} 分</em></div>`).join('')+'<p class="small" style="margin:4px 0 0"><span style="color:var(--navy)">■</span> 選擇與混合題　<span style="color:var(--red)">■</span> 非選擇題（手寫）</p>';
