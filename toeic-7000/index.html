@@ -143,7 +143,7 @@ td.w{font-size:18px;font-weight:700}
       <div class="set">
         <label>開始日 <input type="date" id="startD"></label>
         <label>發音 <select id="voice" style="max-width:11em"></select></label>
-        <label>語速 <select id="rate"><option value=".7">慢</option><option value=".9">正常</option><option value="1.05">快</option></select></label>
+        <label>語速 <select id="rate"><option value="0.7">慢</option><option value="0.9">正常</option><option value="1.05">快</option></select></label>
         <button class="btn" id="vtest" type="button" style="min-height:34px;padding:2px 12px;font-size:14px">試聽</button>
       </div>
     </div>
@@ -248,7 +248,7 @@ async function openDay(w,d,tab){
   V.week=w;V.day=d;V.src='day';V.tab=tab||'card';V.i=0;V.flip=false;V.mode='en';V.quiz=null;
   $('#desk').innerHTML='<div class="load">載入第 '+w+' 週…</div>';
   const data=await getWeek(w);
-  V.deck=data.days[d-1].words.map((e,i)=>({k:key(w,d,i),e}));
+  V.deck=data[d-1].words.map((e,i)=>({k:key(w,d,i),e}));
   render();strip();
 }
 function go(){$('#desk').scrollIntoView({behavior:'smooth',block:'start'})}
@@ -305,13 +305,13 @@ function quizView(){
 }
 async function weekQuiz(w,n){
   V.week=w;const d=await getWeek(w);
-  const pool=d.days.flatMap((x,di)=>x.words.map((e,i)=>({k:key(w,di+1,i),e})));
+  const pool=d.flatMap((x,di)=>x.words.map((e,i)=>({k:key(w,di+1,i),e})));
   startQuiz('第 '+w+' 週・'+META[w-1].theme,pool,n||30);
 }
 async function cumQuiz(){
   const ws=[...new Set([...Object.keys(S.done).map(k=>+k.split('-')[0]),...Array.from({length:nowWeek()},(_,i)=>i+1)])].sort((a,b)=>a-b);
   const ds=await Promise.all(ws.map(getWeek));
-  const pool=ds.flatMap((d,j)=>d.days.flatMap((x,di)=>x.words.map((e,i)=>({k:key(ws[j],di+1,i),e}))));
+  const pool=ds.flatMap((d,j)=>d.flatMap((x,di)=>x.words.map((e,i)=>({k:key(ws[j],di+1,i),e}))));
   startQuiz('累積 W1–W'+ws[ws.length-1],pool,50);
 }
 function judge(ok){
