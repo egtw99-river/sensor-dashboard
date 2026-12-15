@@ -109,8 +109,8 @@ table{border-collapse:collapse;width:100%}
 th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
 th{font-size:14px;color:var(--soft);font-weight:500}
 td.w{font-size:18px;font-weight:700}
-.hideEn td.w span,.hideZh td.z span{background:var(--line);color:transparent;border-radius:4px;cursor:pointer}
-.hideEn td.w span.peek,.hideZh td.z span.peek{background:none;color:inherit}
+.hideEn td.w>span,.hideZh td.z>span{background:var(--line);color:transparent;border-radius:4px;cursor:pointer}
+.hideEn td.w>span.peek,.hideZh td.z>span.peek{background:none;color:inherit}
 .sec{border-top:1px solid var(--line)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .wl{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto}
@@ -125,6 +125,20 @@ td.w{font-size:18px;font-weight:700}
 .load{padding:50px 0;text-align:center;color:var(--soft)}
 @media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}.stats,.plan,.set{justify-content:flex-start}.weeks{grid-template-columns:repeat(7,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.weeks{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}.wk{min-height:40px;padding:4px;align-items:center;justify-content:center}.wk small,.wk .sc{display:none}.wk .pg{width:100%}.opts{grid-template-columns:minmax(0,1fr)}.card{min-height:390px}.day{padding:5px 9px}.day small{display:none}table{font-size:14px}th,td{padding:6px 4px}}
+.tk{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .15s}
+.tk:hover{background:var(--acct)}
+.tk.on{background:var(--acc);color:#fff}
+#pop{position:fixed;z-index:50;width:min(340px,calc(100vw - 32px));background:var(--bg);color:var(--ink);border:1.5px solid var(--main);border-radius:14px;padding:14px 16px;box-shadow:0 8px 28px #0003;max-height:60vh;overflow:auto;text-align:left;font-size:15px}
+#pop .pw{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#pop .pw b{font-size:24px}
+#pop .pe{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+#pop .pe:first-of-type{border-top:0;margin-top:0;padding-top:0}
+#pop .pz{font-size:17px;font-weight:500}
+#pop .pt{font-size:12.5px;color:var(--main);border:1px solid var(--main);border-radius:999px;padding:0 8px;white-space:nowrap}
+#pop .pa{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#pop .pa .btn{min-height:34px;padding:3px 12px;font-size:14px}
+#pop .px{position:absolute;right:8px;top:6px;border:0;background:none;font-size:22px;line-height:1;color:var(--soft);padding:4px 8px}
+@media(max-width:600px){#pop{left:16px!important;right:16px;top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:auto}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 
@@ -188,6 +202,7 @@ td.w{font-size:18px;font-weight:700}
   </div>
 </section>
 
+<div id="pop" hidden role="dialog" aria-label="單字翻譯"></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -223,7 +238,39 @@ function findRe(e){
   const stem=w.length>5?w.slice(0,w.length-(/e$|y$/.test(w)?1:2)):w.replace(/e$/,'');
   return new RegExp('\\b('+stem.replace(/[.*+?^${}()|[\]\\]/g,'')+'\\w*)','i');
 }
-const markEx=e=>{const r=findRe(e);return esc(e.ex).replace(r,'<b>$1</b>')};
+const tok=s=>s.split(/([A-Za-z](?:[A-Za-z'’-]*[A-Za-z])?)/).map((p,i)=>i%2?`<span class="tk">${esc(p)}</span>`:esc(p)).join('');
+const markEx=e=>{const m=e.ex.match(findRe(e));if(!m)return tok(e.ex);const a=m.index,b=a+m[0].length;return tok(e.ex.slice(0,a))+'<b>'+tok(e.ex.slice(a,b))+'</b>'+tok(e.ex.slice(b))};
+/* pop-up dictionary */
+let LEX=null,LEXP=null,PH={};
+const IRR={went:'go',gone:'go',was:'be',were:'be',is:'be',are:'be',been:'be',am:'be',had:'have',has:'have',did:'do',does:'do',done:'do',made:'make',took:'take',taken:'take',gave:'give',given:'give',got:'get',gotten:'get',came:'come',saw:'see',seen:'see',left:'leave',kept:'keep',held:'hold',sent:'send',spent:'spend',built:'build',bought:'buy',brought:'bring',thought:'think',told:'tell',said:'say',paid:'pay',met:'meet',ran:'run',began:'begin',begun:'begin',wrote:'write',written:'write',chose:'choose',chosen:'choose',sold:'sell',found:'find',felt:'feel',lost:'lose',led:'lead',meant:'mean',grew:'grow',grown:'grow',knew:'know',known:'know',rose:'rise',risen:'rise',fell:'fall',fallen:'fall',drove:'drive',driven:'drive',flew:'fly',flown:'fly',ate:'eat',eaten:'eat',broke:'break',broken:'break',spoke:'speak',spoken:'speak',stood:'stand',understood:'understand',won:'win',sat:'sit',children:'child',people:'person',men:'man',women:'woman',better:'good',best:'good',worse:'bad',worst:'bad',shelves:'shelf',lives:'life',taught:'teach',caught:'catch',sought:'seek',fought:'fight',hung:'hang',wore:'wear',worn:'wear',hid:'hide',hidden:'hide',lent:'lend',dealt:'deal',forgot:'forget',forgotten:'forget',froze:'freeze',frozen:'freeze',shook:'shake',drew:'draw',drawn:'draw',threw:'throw',thrown:'throw',rang:'ring',rung:'ring',sang:'sing',swam:'swim',withdrew:'withdraw',withdrawn:'withdraw',undertook:'undertake',overtook:'overtake',oversaw:'oversee',overseen:'oversee',mislaid:'mislay',laid:'lay',bent:'bend',fed:'feed',fled:'flee',bound:'bind',wound:'wind',slid:'slide'};
+function lems(t){const c=[t];if(IRR[t])c.push(IRR[t]);for(const [s,r] of [["'s",''],["’s",''],['ies','y'],['ied','y'],['ves','f'],['es',''],['s',''],['ed',''],['ed','e'],['d',''],['ing',''],['ing','e'],['er',''],['er','e'],['est',''],['ily','y'],['ly',''],['ier','y'],['iest','y']]){if(t.endsWith(s)&&t.length-s.length>=2){const b=t.slice(0,-s.length)+r;c.push(b);if(b.length>2&&b.at(-1)===b.at(-2))c.push(b.slice(0,-1))}}return c}
+function loadLex(){return LEXP||(LEXP=fetch('data/lex.json').then(r=>r.json()).then(j=>{LEX=j;for(const k in j.h){if(!k.includes(' '))continue;for(const w of k.split(/\s+/)){if(w.length>2){(PH[w]=PH[w]||[]).push(k)}}}return j}))}
+function lookup(token,sent){
+  const t=token.toLowerCase().replace(/’/g,"'"),out=[],seen=new Set();
+  const addH=k=>{if(LEX.h[k]&&!seen.has(k)){seen.add(k);out.push({k,h:LEX.h[k]})}};
+  const L=lems(t);
+  for(const c of L)addH(c);
+  const sp=LEX.s[t]||LEX.s[token];
+  if(sp){addH(sp[0].toLowerCase());if(!out.length)out.push({s:sp})}
+  const bases=new Set([...L,sp?sp[0].toLowerCase():'']);
+  for(const b of bases){for(const k of (PH[b]||[])){if(seen.has(k))continue;const h=LEX.h[k];if(findRe({w:h[0]}).test(sent)){seen.add(k);out.push({k,h,ph:1})}}}
+  return out;
+}
+function showPop(el){
+  const pop=$('#pop');document.querySelectorAll('.tk.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+  const sent=(el.closest('.ex,td,.en,.fb')||el.parentNode).textContent;
+  pop.hidden=false;pop.innerHTML='<p class="small" style="margin:0">查詢中…</p>';place(pop,el);
+  loadLex().then(()=>{
+    const r=lookup(el.textContent,sent),w=el.textContent;
+    const ent=x=>{if(x.s)return `<div class="pe"><div class="pw"><b class="en">${esc(x.s[0])}</b><span class="pos">${esc(x.s[1])}</span></div><div class="pz">${esc(x.s[2])}</div><div class="pa"><button class="btn" data-say="${esc(x.s[0])}">${speakSVG}發音</button></div></div>`;
+      const [hw,pos,zh,wk,d,i]=x.h,k=key(wk,d,i);
+      return `<div class="pe"><div class="pw"><b class="en">${esc(hw)}</b><span class="pos">${esc(pos)}</span><span class="pt">${x.ph?'片語・':''}W${wk}・D${d}</span></div><div class="pz">${esc(zh)}</div><div class="pa"><button class="btn" data-say="${esc(hw)}">${speakSVG}發音</button>${S.wrong[k]?'<span class="small" style="align-self:center">已在錯字本</span>':`<button class="btn bad" data-addw="${k}">加入錯字本</button>`}<button class="btn" data-open="${wk}" data-day="${d}" data-jump="${i}">去這一天</button></div></div>`};
+    pop.innerHTML=`<button class="px" data-closepop aria-label="關閉">×</button>`+(r.length?r.map(ent).join(''):`<div class="pw"><b class="en">${esc(w)}</b></div><p class="small" style="margin:0">字表裡沒有這個字（多為人名或專有名詞）。</p>`);
+    place(pop,el);
+  });
+}
+function place(pop,el){if(innerWidth<=600)return;const r=el.getBoundingClientRect(),ph=pop.offsetHeight,pw=pop.offsetWidth;let x=Math.min(Math.max(16,r.left),innerWidth-pw-16),y=r.bottom+8;if(y+ph>innerHeight-12)y=Math.max(12,r.top-ph-8);pop.style.left=x+'px';pop.style.top=y+'px'}
+function hidePop(){const p=$('#pop');if(!p.hidden){p.hidden=true;document.querySelectorAll('.tk.on').forEach(x=>x.classList.remove('on'))}}
 /* UI */
 function header(){
   const w=nowWeek(),d=nowDay();
@@ -280,7 +327,7 @@ function cardView(){
   const {k,e}=V.deck[V.i];const tag=`<span class="tag">${k.split('-').slice(0,2).map((x,j)=>j?'D'+x:'W'+x).join('・')}</span>`;
   const blank=esc(e.ex).replace(findRe(e),'<b>_____</b>');
   const front=V.mode==='en'?`${tag}<div class="big en">${esc(e.w)}</div><div class="pos">${esc(e.pos)}</div><button class="btn" data-say="${esc(e.w)}">${speakSVG}發音</button>`:`${tag}<div class="mid">${esc(e.zh)}</div><div class="pos">${esc(e.pos)}</div><div class="ex en">${blank}</div><div class="zh2">${esc(e.exZh)}</div><div class="hint">想出英文再翻面</div>`;
-  const back=`${tag}<div class="mid en" style="font-size:clamp(28px,4.5vw,40px)">${esc(e.w)} <span class="pos" style="font-size:17px">${esc(e.pos)}</span></div><div class="mid" style="font-size:22px">${esc(e.zh)}</div><div class="ex en">${markEx(e)}</div><div class="zh2">${esc(e.exZh)}</div><button class="btn" data-say="${esc(e.ex)}">${speakSVG}念例句</button>`;
+  const back=`${tag}<div class="mid en" style="font-size:clamp(28px,4.5vw,40px)">${esc(e.w)} <span class="pos" style="font-size:17px">${esc(e.pos)}</span></div><div class="mid" style="font-size:22px">${esc(e.zh)}</div><div class="ex en">${markEx(e)}</div><div class="zh2">${esc(e.exZh)}</div><button class="btn" data-say="${esc(e.ex)}">${speakSVG}念例句</button><div class="hint">點例句裡的任何單字可看翻譯</div>`;
   return `<div class="stage"><div class="card${V.flip?' flip':''}" id="card"><div class="face">${front}</div><div class="face back">${back}</div></div></div>
   <div class="bar"><i style="width:${(V.i+1)/V.deck.length*100}%"></i></div>
   <div class="ctrl"><button class="btn" data-mv="-1">上一張</button><span class="n">${V.i+1} / ${V.deck.length}</span><button class="btn" data-mv="1">下一張</button><button class="btn bad" data-judge="0">不熟</button><button class="btn good" data-judge="1">記得</button></div>
@@ -322,7 +369,12 @@ function judge(ok){
   render();
 }
 document.addEventListener('click',e=>{
-  const t=e.target.closest('button,.card,td span');if(!t)return;const ds=t.dataset;
+  const tk=e.target.closest('.tk');if(tk){showPop(tk);return}
+  const inPop=e.target.closest('#pop');if(!inPop)hidePop();
+  const t=e.target.closest('button,.card,td.w>span,td.z>span');if(!t)return;const ds=t.dataset;
+  if(ds.closepop!=null){hidePop();return}
+  if(ds.addw){const [w,d,i]=ds.addw.split('-').map(Number);getWeek(w).then(x=>{addWrong(ds.addw,x[d-1].words[i]);save();wrongUI();t.outerHTML='<span class="small" style="align-self:center">已加入錯字本</span>'});return}
+  if(ds.jump!=null){hidePop();const j=+ds.jump;openDay(+ds.open,+ds.day).then(()=>{V.i=j;V.flip=false;V.tab='card';render();go()});return}
   if(ds.say!=null){e.stopPropagation();speak(ds.say);return}
   if(t.id==='card'){V.flip=!V.flip;t.classList.toggle('flip',V.flip);return}
   if(ds.open){openDay(+ds.open,+(ds.day||1));if(!t.classList.contains('day'))go();return}
@@ -330,7 +382,7 @@ document.addEventListener('click',e=>{
   if(ds.tab){V.tab=ds.tab;render();return}
   if(ds.mode){V.mode=ds.mode;V.flip=false;render();return}
   if(ds.hide!=null){V.hide=ds.hide;render();return}
-  if(t.matches('td span')){t.classList.toggle('peek');return}
+  if(t.matches('td.w>span,td.z>span')){t.classList.toggle('peek');return}
   if(ds.mv){V.i=(V.i+(+ds.mv)+V.deck.length)%V.deck.length;V.flip=false;render();return}
   if(ds.judge){judge(ds.judge==='1');return}
   if(ds.op!=null){const Q=V.quiz,q=Q.qs[Q.i];Q.ans[Q.i]=+ds.op;if(+ds.op!==q.ans)addWrong(q.it.k,q.it.e);else if(S.wrong[q.it.k]){S.wrong[q.it.k].s++;if(S.wrong[q.it.k].s>=3)delete S.wrong[q.it.k]}save();wrongUI();render();return}
@@ -346,11 +398,13 @@ document.addEventListener('click',e=>{
   if(t.id==='rst'){if(ds.sure){S={start:ymd(new Date()),done:{},best:{},hist:[],wrong:{},rate:S.rate,voice:S.voice};save();header();strip();wrongUI();openDay(1,1);t.textContent='清除全部進度';delete ds.sure;$('#bkmsg').textContent='已清除。'}else{ds.sure=1;t.textContent='再按一次確定清除'}return}
 });
 document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hidePop();return}
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||V.src==='quiz'||V.tab!=='card')return;
   if(e.key===' '){e.preventDefault();V.flip=!V.flip;const c=$('#card');c&&c.classList.toggle('flip',V.flip)}
   else if(e.key==='ArrowRight'){V.i=(V.i+1)%V.deck.length;V.flip=false;render()}
   else if(e.key==='ArrowLeft'){V.i=(V.i-1+V.deck.length)%V.deck.length;V.flip=false;render()}
 });
+addEventListener('resize',hidePop);
 $('#startD').addEventListener('change',e=>{if(e.target.value){S.start=e.target.value;save();header();strip()}});
 $('#voice').addEventListener('change',e=>{const v=VO[+e.target.value];if(v){S.voice=v.name;save();speak('Hello! Let us practice.')}});
 $('#rate').value=String(S.rate||.9);
