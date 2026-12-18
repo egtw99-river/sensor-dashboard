@@ -125,6 +125,21 @@ td.w{font-size:18px;font-weight:700}
 .load{padding:50px 0;text-align:center;color:var(--soft)}
 @media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}.stats,.plan,.set{justify-content:flex-start}.weeks{grid-template-columns:repeat(7,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.weeks{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}.wk{min-height:40px;padding:4px;align-items:center;justify-content:center}.wk small,.wk .sc{display:none}.wk .pg{width:100%}.opts{grid-template-columns:minmax(0,1fr)}.card{min-height:390px}.day{padding:5px 9px}.day small{display:none}table{font-size:14px}th,td{padding:6px 4px}}
+.mn{border:1.5px solid var(--line);border-radius:18px;background:var(--paper);padding:clamp(18px,4vw,36px);display:grid;gap:16px;justify-items:center;text-align:center}
+.mn .mw{font-size:clamp(34px,6vw,56px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.mn .mt{font-size:13px;border:1px solid var(--main);color:var(--main);border-radius:999px;padding:1px 10px}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.part{display:grid;justify-items:center;gap:4px;min-width:84px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.part .pic{font-size:clamp(46px,9vw,64px);line-height:1.1}
+.part .sg{font-family:"Source Serif 4",Georgia,serif;font-size:24px;font-weight:700}
+.part .as{font-size:14px;color:var(--soft)}
+.part:nth-child(4n+1) .sg{color:var(--acc)}.part:nth-child(4n+2) .sg{color:var(--main)}.part:nth-child(4n+3) .sg{color:#7a4fc4}.part:nth-child(4n+4) .sg{color:#1f6fb2}
+.story{font-size:clamp(18px,2.6vw,21px);line-height:1.8;max-width:34em}
+.emo{font-size:1.6em;vertical-align:-.18em;margin:0 1px}
+.mnz{font-size:20px;font-weight:700}
+.mnz .pos{font-weight:500;margin-right:6px}
+.mnz.hid{background:var(--line);color:transparent;border-radius:6px;cursor:pointer;padding:2px 10px}
+.mnz.hid .pos{color:transparent}
 .tk{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .15s}
 .tk:hover{background:var(--acct)}
 .tk.on{background:var(--acc);color:#fff}
@@ -217,6 +232,9 @@ try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t)S=Object.assign(S
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let META=[];const CACHE={};
 const getWeek=n=>CACHE[n]?Promise.resolve(CACHE[n]):fetch('data/w'+pad(n)+'.json').then(r=>r.json()).then(j=>(CACHE[n]=j));
+const MN={};
+const getMn=n=>MN[n]?Promise.resolve(MN[n]):fetch('data/m'+pad(n)+'.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>(MN[n]=j));
+const emo=s=>esc(s).replace(/(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\uFE0F?)/gu,'<span class="emo">$1</span>');
 let V={week:1,day:1,tab:'card',mode:'en',src:'day',deck:[],i:0,flip:false,quiz:null};
 const speakSVG='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 /* speech, with explicit English voice for Android */
@@ -318,8 +336,8 @@ function render(){
   const m=META[V.week-1];
   const title=V.src==='day'?`<div class="dh"><h2>第 ${V.week} 週 <em>${esc(m.theme)}</em></h2><span class="src">Day ${V.day}・${esc(m.days[V.day-1])}・${V.deck.length} 字</span></div>`:`<div class="dh"><h2>錯字本 <em>${V.deck.length} 字</em></h2><span class="src">連續答對 3 次自動移除</span></div>`;
   const days=V.src==='day'?`<div class="days">${m.days.map((t,i)=>`<button class="day${V.day===i+1?' on':''}${S.done[V.week+'-'+(i+1)]?' done':''}" data-open="${V.week}" data-day="${i+1}"><b>Day ${i+1}</b><small>${esc(t)}</small></button>`).join('')}<button class="day quiz" data-wq="${V.week}"><b>週日抽問</b><small>本週 270 字</small></button></div>`:'';
-  const tabs=`<div class="tools"><div class="seg"><button data-tab="card" class="${V.tab==='card'?'on':''}">單字卡</button><button data-tab="list" class="${V.tab==='list'?'on':''}">單字表</button></div>${V.tab==='card'?`<div class="seg"><button data-mode="en" class="${V.mode==='en'?'on':''}">看英文想中文</button><button data-mode="zh" class="${V.mode==='zh'?'on':''}">看中文想英文</button></div>`:`<div class="seg"><button data-hide="" class="${V.hide?'':'on'}">全顯示</button><button data-hide="hideEn" class="${V.hide==='hideEn'?'on':''}">遮英文</button><button data-hide="hideZh" class="${V.hide==='hideZh'?'on':''}">遮中文</button></div>`}</div>`;
-  el.innerHTML=title+days+tabs+(V.tab==='card'?cardView():listView());
+  const tabs=`<div class="tools"><div class="seg"><button data-tab="card" class="${V.tab==='card'?'on':''}">單字卡</button><button data-tab="mn" class="${V.tab==='mn'?'on':''}">聯想卡</button><button data-tab="list" class="${V.tab==='list'?'on':''}">單字表</button></div>${V.tab==='mn'?`<div class="seg"><button data-mzh="0" class="${V.mzh?'':'on'}">顯示中文</button><button data-mzh="1" class="${V.mzh?'on':''}">先遮中文</button></div>`:V.tab==='card'?`<div class="seg"><button data-mode="en" class="${V.mode==='en'?'on':''}">看英文想中文</button><button data-mode="zh" class="${V.mode==='zh'?'on':''}">看中文想英文</button></div>`:`<div class="seg"><button data-hide="" class="${V.hide?'':'on'}">全顯示</button><button data-hide="hideEn" class="${V.hide==='hideEn'?'on':''}">遮英文</button><button data-hide="hideZh" class="${V.hide==='hideZh'?'on':''}">遮中文</button></div>`}</div>`;
+  el.innerHTML=title+days+tabs+(V.tab==='card'?cardView():V.tab==='mn'?mnView():listView());
 }
 function cardView(){
   if(!V.deck.length)return '<p class="load">這裡沒有字。</p>';
@@ -332,6 +350,19 @@ function cardView(){
   <div class="bar"><i style="width:${(V.i+1)/V.deck.length*100}%"></i></div>
   <div class="ctrl"><button class="btn" data-mv="-1">上一張</button><span class="n">${V.i+1} / ${V.deck.length}</span><button class="btn" data-mv="1">下一張</button><button class="btn bad" data-judge="0">不熟</button><button class="btn good" data-judge="1">記得</button></div>
   <p class="hint" style="text-align:center;margin:0">點卡片或按空白鍵翻面，← → 換卡${S.wrong[k]?'・這個字在錯字本中':''}</p>`;
+}
+function mnView(){
+  if(!V.deck.length)return '<p class="load">這裡沒有字。</p>';
+  V.i=Math.min(V.i,V.deck.length-1);
+  const {k,e}=V.deck[V.i],wk=+k.split('-')[0];
+  if(!MN[wk]){getMn(wk).then(()=>{if(V.tab==='mn')render()});return '<p class="load">聯想圖卡載入中…</p>'}
+  const m=MN[wk][e.w];
+  const body=m?`<span class="mt">${esc(m.type)}聯想</span><div class="mw en">${esc(e.w)}</div><div class="parts">${m.parts.map(p=>`<div class="part"><span class="pic">${esc(p[1])}</span><span class="sg">${esc(p[0])}</span><span class="as">${esc(p[2])}</span></div>`).join('')}</div><div class="story">${emo(m.story)}</div>`
+    :`<div class="mw en">${esc(e.w)}</div><p class="small">這一週的聯想圖卡還在製作中，先用單字卡練習。</p>`;
+  return `<div class="mn">${body}<div class="mnz${V.mzh&&!V.mshow?' hid':''}" data-mshow="1"><span class="pos">${esc(e.pos)}</span>${esc(e.zh)}</div><div class="ex en">${markEx(e)}</div><div class="zh2">${esc(e.exZh)}</div><div class="ctrl"><button class="btn" data-say="${esc(e.w)}">${speakSVG}發音</button><button class="btn" data-say="${esc(e.ex)}">${speakSVG}念例句</button></div></div>
+  <div class="bar"><i style="width:${(V.i+1)/V.deck.length*100}%"></i></div>
+  <div class="ctrl"><button class="btn" data-mv="-1">上一張</button><span class="n">${V.i+1} / ${V.deck.length}</span><button class="btn" data-mv="1">下一張</button><button class="btn bad" data-judge="0">不熟</button><button class="btn good" data-judge="1">記得</button></div>
+  <p class="hint" style="text-align:center;margin:0">先看圖和故事想意思，再看中文；← → 換卡</p>`;
 }
 function listView(){
   return `<div class="scroll"><table class="${V.hide||''}"><thead><tr><th>#</th><th>英文</th><th>中文</th><th>例句</th></tr></thead><tbody>${V.deck.map(({e},n)=>`<tr><td>${n+1}</td><td class="w en"><span>${esc(e.w)}</span><div class="pos" style="font-size:13px;font-family:'Noto Sans TC'">${esc(e.pos)}</div></td><td class="z"><span>${esc(e.zh)}</span></td><td><div class="en">${markEx(e)}</div><div class="small">${esc(e.exZh)}</div></td></tr>`).join('')}</tbody></table></div><p class="small">遮住後點灰色區塊可偷看</p>`;
@@ -365,14 +396,16 @@ function judge(ok){
   const {k,e}=V.deck[V.i];
   if(!ok)addWrong(k,e);else if(S.wrong[k]){S.wrong[k].s++;if(S.wrong[k].s>=3)delete S.wrong[k]}
   save();wrongUI();
-  if(V.i<V.deck.length-1){V.i++;V.flip=false}else if(V.src==='day'){S.done[V.week+'-'+V.day]=true;save();header();strip()}
+  if(V.i<V.deck.length-1){V.i++;V.flip=false;V.mshow=false}else if(V.src==='day'){S.done[V.week+'-'+V.day]=true;save();header();strip()}
   render();
 }
 document.addEventListener('click',e=>{
   const tk=e.target.closest('.tk');if(tk){showPop(tk);return}
   const inPop=e.target.closest('#pop');if(!inPop)hidePop();
+  const mz=e.target.closest('[data-mshow]');if(mz&&mz.classList.contains('hid')){V.mshow=true;mz.classList.remove('hid');return}
   const t=e.target.closest('button,.card,td.w>span,td.z>span');if(!t)return;const ds=t.dataset;
   if(ds.closepop!=null){hidePop();return}
+  if(ds.mzh!=null){V.mzh=ds.mzh==='1';V.mshow=false;render();return}
   if(ds.addw){const [w,d,i]=ds.addw.split('-').map(Number);getWeek(w).then(x=>{addWrong(ds.addw,x[d-1].words[i]);save();wrongUI();t.outerHTML='<span class="small" style="align-self:center">已加入錯字本</span>'});return}
   if(ds.jump!=null){hidePop();const j=+ds.jump;openDay(+ds.open,+ds.day).then(()=>{V.i=j;V.flip=false;V.tab='card';render();go()});return}
   if(ds.say!=null){e.stopPropagation();speak(ds.say);return}
@@ -383,7 +416,7 @@ document.addEventListener('click',e=>{
   if(ds.mode){V.mode=ds.mode;V.flip=false;render();return}
   if(ds.hide!=null){V.hide=ds.hide;render();return}
   if(t.matches('td.w>span,td.z>span')){t.classList.toggle('peek');return}
-  if(ds.mv){V.i=(V.i+(+ds.mv)+V.deck.length)%V.deck.length;V.flip=false;render();return}
+  if(ds.mv){V.mshow=false;V.i=(V.i+(+ds.mv)+V.deck.length)%V.deck.length;V.flip=false;render();return}
   if(ds.judge){judge(ds.judge==='1');return}
   if(ds.op!=null){const Q=V.quiz,q=Q.qs[Q.i];Q.ans[Q.i]=+ds.op;if(+ds.op!==q.ans)addWrong(q.it.k,q.it.e);else if(S.wrong[q.it.k]){S.wrong[q.it.k].s++;if(S.wrong[q.it.k].s>=3)delete S.wrong[q.it.k]}save();wrongUI();render();return}
   if(ds.next!=null){const Q=V.quiz;Q.i++;if(Q.i>=Q.qs.length){const p=Math.round(Q.ans.filter((a,i)=>a===Q.qs[i].ans).length/Q.qs.length*100);S.hist.push({label:Q.label.split('・')[0],p});if(Q.label.startsWith('第 ')){const w=+Q.label.match(/\d+/)[0];S.best[w]=Math.max(S.best[w]||0,p)}save();wrongUI();strip()}render();return}
@@ -399,7 +432,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){hidePop();return}
-  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||V.src==='quiz'||V.tab!=='card')return;
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||V.src==='quiz'||(V.tab!=='card'&&V.tab!=='mn'))return;
   if(e.key===' '){e.preventDefault();V.flip=!V.flip;const c=$('#card');c&&c.classList.toggle('flip',V.flip)}
   else if(e.key==='ArrowRight'){V.i=(V.i+1)%V.deck.length;V.flip=false;render()}
   else if(e.key==='ArrowLeft'){V.i=(V.i-1+V.deck.length)%V.deck.length;V.flip=false;render()}
