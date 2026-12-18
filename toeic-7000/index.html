@@ -69,6 +69,8 @@ h2{font-size:22px;margin:0 0 12px;letter-spacing:-.01em}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
 .seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;background:transparent;padding:6px 14px;min-height:38px;font-size:15px}
+.seg button.hot{color:var(--acc);font-weight:700}
+.seg button.hot.on{color:var(--bg)}
 .seg button.on{background:var(--main);color:var(--bg)}
 .stage{perspective:1400px;display:grid}
 .card{position:relative;transform-style:preserve-3d;transition:transform .45s ease;min-height:340px;cursor:pointer}
@@ -336,7 +338,7 @@ function render(){
   const m=META[V.week-1];
   const title=V.src==='day'?`<div class="dh"><h2>第 ${V.week} 週 <em>${esc(m.theme)}</em></h2><span class="src">Day ${V.day}・${esc(m.days[V.day-1])}・${V.deck.length} 字</span></div>`:`<div class="dh"><h2>錯字本 <em>${V.deck.length} 字</em></h2><span class="src">連續答對 3 次自動移除</span></div>`;
   const days=V.src==='day'?`<div class="days">${m.days.map((t,i)=>`<button class="day${V.day===i+1?' on':''}${S.done[V.week+'-'+(i+1)]?' done':''}" data-open="${V.week}" data-day="${i+1}"><b>Day ${i+1}</b><small>${esc(t)}</small></button>`).join('')}<button class="day quiz" data-wq="${V.week}"><b>週日抽問</b><small>本週 270 字</small></button></div>`:'';
-  const tabs=`<div class="tools"><div class="seg"><button data-tab="card" class="${V.tab==='card'?'on':''}">單字卡</button><button data-tab="mn" class="${V.tab==='mn'?'on':''}">聯想卡</button><button data-tab="list" class="${V.tab==='list'?'on':''}">單字表</button></div>${V.tab==='mn'?`<div class="seg"><button data-mzh="0" class="${V.mzh?'':'on'}">顯示中文</button><button data-mzh="1" class="${V.mzh?'on':''}">先遮中文</button></div>`:V.tab==='card'?`<div class="seg"><button data-mode="en" class="${V.mode==='en'?'on':''}">看英文想中文</button><button data-mode="zh" class="${V.mode==='zh'?'on':''}">看中文想英文</button></div>`:`<div class="seg"><button data-hide="" class="${V.hide?'':'on'}">全顯示</button><button data-hide="hideEn" class="${V.hide==='hideEn'?'on':''}">遮英文</button><button data-hide="hideZh" class="${V.hide==='hideZh'?'on':''}">遮中文</button></div>`}</div>`;
+  const tabs=`<div class="tools"><div class="seg"><button data-tab="card" class="${V.tab==='card'?'on':''}">單字卡</button><button data-tab="mn" class="hot ${V.tab==='mn'?'on':''}">🖼️ 聯想卡</button><button data-tab="list" class="${V.tab==='list'?'on':''}">單字表</button></div>${V.tab==='mn'?`<div class="seg"><button data-mzh="0" class="${V.mzh?'':'on'}">顯示中文</button><button data-mzh="1" class="${V.mzh?'on':''}">先遮中文</button></div>`:V.tab==='card'?`<div class="seg"><button data-mode="en" class="${V.mode==='en'?'on':''}">看英文想中文</button><button data-mode="zh" class="${V.mode==='zh'?'on':''}">看中文想英文</button></div>`:`<div class="seg"><button data-hide="" class="${V.hide?'':'on'}">全顯示</button><button data-hide="hideEn" class="${V.hide==='hideEn'?'on':''}">遮英文</button><button data-hide="hideZh" class="${V.hide==='hideZh'?'on':''}">遮中文</button></div>`}</div>`;
   el.innerHTML=title+days+tabs+(V.tab==='card'?cardView():V.tab==='mn'?mnView():listView());
 }
 function cardView(){
@@ -345,7 +347,7 @@ function cardView(){
   const {k,e}=V.deck[V.i];const tag=`<span class="tag">${k.split('-').slice(0,2).map((x,j)=>j?'D'+x:'W'+x).join('・')}</span>`;
   const blank=esc(e.ex).replace(findRe(e),'<b>_____</b>');
   const front=V.mode==='en'?`${tag}<div class="big en">${esc(e.w)}</div><div class="pos">${esc(e.pos)}</div><button class="btn" data-say="${esc(e.w)}">${speakSVG}發音</button>`:`${tag}<div class="mid">${esc(e.zh)}</div><div class="pos">${esc(e.pos)}</div><div class="ex en">${blank}</div><div class="zh2">${esc(e.exZh)}</div><div class="hint">想出英文再翻面</div>`;
-  const back=`${tag}<div class="mid en" style="font-size:clamp(28px,4.5vw,40px)">${esc(e.w)} <span class="pos" style="font-size:17px">${esc(e.pos)}</span></div><div class="mid" style="font-size:22px">${esc(e.zh)}</div><div class="ex en">${markEx(e)}</div><div class="zh2">${esc(e.exZh)}</div><button class="btn" data-say="${esc(e.ex)}">${speakSVG}念例句</button><div class="hint">點例句裡的任何單字可看翻譯</div>`;
+  const back=`${tag}<div class="mid en" style="font-size:clamp(28px,4.5vw,40px)">${esc(e.w)} <span class="pos" style="font-size:17px">${esc(e.pos)}</span></div><div class="mid" style="font-size:22px">${esc(e.zh)}</div><div class="ex en">${markEx(e)}</div><div class="zh2">${esc(e.exZh)}</div><button class="btn" data-say="${esc(e.ex)}">${speakSVG}念例句</button><button class="btn bad" data-tab="mn">🖼️ 看聯想圖卡</button><div class="hint">點例句裡的任何單字可看翻譯</div>`;
   return `<div class="stage"><div class="card${V.flip?' flip':''}" id="card"><div class="face">${front}</div><div class="face back">${back}</div></div></div>
   <div class="bar"><i style="width:${(V.i+1)/V.deck.length*100}%"></i></div>
   <div class="ctrl"><button class="btn" data-mv="-1">上一張</button><span class="n">${V.i+1} / ${V.deck.length}</span><button class="btn" data-mv="1">下一張</button><button class="btn bad" data-judge="0">不熟</button><button class="btn good" data-judge="1">記得</button></div>
