@@ -124,6 +124,39 @@ td.w{font-size:19px;font-weight:700;white-space:nowrap}
 code{background:var(--paper);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
 .load{padding:60px 0;text-align:center;color:var(--soft)}
 @media(max-width:900px){.top .wrap{grid-template-columns:minmax(0,1fr)}.count,.plan,.set{justify-content:flex-start}.days{grid-template-columns:repeat(6,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+.tab.hot{color:var(--red);font-weight:700}
+.tab.hot[aria-selected=true]{background:var(--red);color:#fff}
+.mn{border:1.5px solid var(--line);border-radius:18px;background:var(--paper);padding:clamp(18px,4vw,36px);display:grid;gap:16px;justify-items:center;text-align:center}
+.mn .mw{font-size:clamp(34px,6vw,56px);font-weight:700;line-height:1.05;overflow-wrap:anywhere}
+.mn .mt{font-size:13px;border:1px solid var(--navy);color:var(--navy);border-radius:999px;padding:1px 10px}
+.parts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.part{display:grid;justify-items:center;gap:4px;min-width:84px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+.part .pic{font-size:clamp(46px,9vw,64px);line-height:1.1}
+.part .sg{font-family:"Source Serif 4",Georgia,serif;font-size:24px;font-weight:700}
+.part .hz{font-size:20px;font-weight:700}
+.part:nth-child(4n+1) .sg{color:var(--red)}.part:nth-child(4n+2) .sg{color:var(--navy)}.part:nth-child(4n+3) .sg{color:#7a4fc4}.part:nth-child(4n+4) .sg{color:#1f6fb2}
+.story{font-size:clamp(18px,2.6vw,21px);line-height:1.8;max-width:34em}
+.emo{font-size:1.6em;vertical-align:-.18em;margin:0 1px}
+.say{font-size:clamp(24px,4vw,34px);font-weight:900;color:var(--red);letter-spacing:.04em}
+.mnote{font-size:13px;color:var(--soft)}
+.mnz{font-size:20px;font-weight:700;border:0;background:transparent;color:var(--ink);padding:2px 10px}
+.mnz .pos{font-weight:500;margin-right:6px}
+.mnz.hid{background:var(--line);color:transparent;border-radius:6px;cursor:pointer}
+.mnz.hid .pos{color:transparent}
+.mm{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,.55fr) minmax(0,1fr);gap:18px 56px;align-items:center;padding:8px 0}
+.mm>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mmc{grid-column:2;grid-row:1/span 9;justify-self:center;display:grid;justify-items:center;gap:4px;background:var(--ink);color:var(--bg);border-radius:50%;width:min(170px,100%);aspect-ratio:1;place-content:center;text-align:center;padding:14px;z-index:1}
+.mmc .e{font-size:46px;line-height:1}
+.mmc b{font-size:17px;line-height:1.3}
+.mmb{border:2px solid var(--c);border-radius:14px;background:var(--bg);padding:10px 12px;z-index:1}
+.mmb h3{margin:0 0 8px;font-size:16px;color:var(--c);display:flex;gap:6px;align-items:center}
+.mmb h3 span{font-size:24px}
+.mmws{display:flex;flex-wrap:wrap;gap:6px}
+.mmw{display:inline-grid;border:1px solid var(--line);border-radius:10px;padding:3px 9px;background:var(--paper);line-height:1.25;color:var(--ink);text-align:left}
+.mmw b{font-size:16px;font-family:"Source Serif 4",Georgia,serif}
+.mmw small{font-size:12.5px;color:var(--soft)}
+.mm.nozh .mmw small{visibility:hidden}
+@media(max-width:760px){.mm{grid-template-columns:minmax(0,1fr);gap:14px;padding-left:22px}.mmb{grid-column:1!important;grid-row:auto!important}.mmc{grid-column:1;grid-row:auto;width:150px}}
 @media(max-width:600px){.days{grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.dc small{display:none}.dc{min-height:38px;padding:4px;align-items:center;justify-content:center}.dc b{font-size:14px}.dc .sc{display:none}.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.stage,.card{min-height:400px}.tab{padding:6px 10px;font-size:15px}table{font-size:14px}th,td{padding:7px 4px}td.w{font-size:17px;white-space:normal}.er{grid-template-columns:6em minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
@@ -263,8 +296,8 @@ function title(){
   return `<h2>隨機複習 <em>${view.deck.length} 字</em></h2><span class="src">從已學過的 Day 抽字</span>`;
 }
 function tabs(){
-  const t=view.src==='day'?[['word','單字卡'],['sent','句子卡'],['quiz','詞彙題'],['trans','中譯英'],['list','單字表']]:[['word','單字卡'],['list','單字表']];
-  return `<div class="tabs" role="tablist">${t.map(([k,l])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${view.tab===k}">${l}</button>`).join('')}</div>`;
+  const t=view.src==='day'?[['word','單字卡'],['mn','🖼️ 聯想卡'],['map','🧠 心智圖'],['sent','句子卡'],['quiz','詞彙題'],['trans','中譯英'],['list','單字表']]:[['word','單字卡'],['mn','🖼️ 聯想卡'],['list','單字表']];
+  return `<div class="tabs" role="tablist">${t.map(([k,l])=>`<button class="tab${k==='mn'||k==='map'?' hot':''}" role="tab" data-tab="${k}" aria-selected="${view.tab===k}">${l}</button>`).join('')}</div>`;
 }
 function render(){
   const el=$('#desk');
@@ -274,8 +307,11 @@ function render(){
   else if(view.tab==='sent')body=sentCard();
   else if(view.tab==='quiz')body=quiz();
   else if(view.tab==='trans')body=trans();
+  else if(view.tab==='mn')body=mnView();
+  else if(view.tab==='map')body=mapView();
   else body=list();
   el.innerHTML=`<div class="dh">${title()}</div>${tabs()}${body}`;
+  if(view.tab==='map')drawMap();
 }
 function modeSeg(a,b){return `<div class="seg"><button data-mode="en" class="${view.mode==='en'?'on':''}">${a}</button><button data-mode="zh" class="${view.mode==='zh'?'on':''}">${b}</button></div>`}
 function nav(len,extra){
@@ -290,7 +326,7 @@ function wordCard(){
   const front=view.mode==='en'
     ?`<span class="tag">Day ${w.d} ・ ${w.i+1}</span><div class="big en">${esc(w.w)}</div><div class="pos">${esc(w.pos)}</div><button class="btn" data-say="${esc(w.w)}">${speakSVG}發音</button>`
     :`<span class="tag">Day ${w.d} ・ ${w.i+1}</span><div class="mid">${esc(w.zh)}</div><div class="pos">${esc(w.pos)}</div><div class="ex en">${w.ex.includes('**')?blank:esc(w.ex)}</div><div class="zh2">${esc(w.exZh||'')}</div><div class="hint">想一想英文怎麼拼，再翻面</div>`;
-  const back=`<span class="tag">Day ${w.d} ・ ${w.i+1}</span><div class="mid en" style="font-size:clamp(28px,4.5vw,42px)">${esc(w.w)} <span class="pos" style="font-size:18px">${esc(w.pos)}</span></div><div class="mid" style="font-size:22px">${esc(w.zh)}</div><div><span class="ext">${esc(w.ext)}</span></div><div class="ex en">${bold(w.ex)}</div><div class="zh2">${esc(w.exZh||'')}</div><button class="btn" data-say="${esc(plain(w.ex))}">${speakSVG}念例句</button>`;
+  const back=`<span class="tag">Day ${w.d} ・ ${w.i+1}</span><div class="mid en" style="font-size:clamp(28px,4.5vw,42px)">${esc(w.w)} <span class="pos" style="font-size:18px">${esc(w.pos)}</span></div><div class="mid" style="font-size:22px">${esc(w.zh)}</div><div><span class="ext">${esc(w.ext)}</span></div><div class="ex en">${bold(w.ex)}</div><div class="zh2">${esc(w.exZh||'')}</div><div class="ctrl" style="margin:0"><button class="btn" data-say="${esc(plain(w.ex))}">${speakSVG}念例句</button><button class="btn" data-tab="mn">🖼️ 看聯想圖卡</button></div>`;
   const inWrong=S.wrong[k]!=null;
   return `<div class="tools">${modeSeg('看英文想中文','看中文想英文')}<span class="src">${inWrong?'在錯字本中':''}</span></div>
   <div class="stage"><div class="card${view.flip?' flip':''}" id="card"><div class="face front">${front}</div><div class="face back">${back}</div></div></div>
@@ -330,26 +366,67 @@ function list(){
   return `<div class="tools"><div class="seg"><button data-hide="" class="${hide===''?'on':''}">全顯示</button><button data-hide="hideEn" class="${hide==='hideEn'?'on':''}">遮英文</button><button data-hide="hideZh" class="${hide==='hideZh'?'on':''}">遮中文</button></div><span class="src">遮住後點灰色區塊可偷看</span></div>
   <div class="scroll"><table class="${hide}"><thead><tr><th>#</th><th>英文</th><th>中文・延伸</th><th>例句</th></tr></thead><tbody>${rows.map((w,n)=>`<tr><td>${n+1}</td><td class="w en"><span>${esc(w.w)}</span><div class="pos" style="font-size:13px;font-family:'Noto Sans TC'">${esc(w.pos)}</div></td><td class="z"><span>${esc(w.zh)}</span><div class="small">${esc(w.ext)}</div></td><td><div class="en">${bold(w.ex)}</div><div class="small">${esc(w.exZh||'')}</div></td></tr>`).join('')}</tbody></table></div>`;
 }
+let MN=null,MAP=null;
+const BC=['var(--red)','var(--navy)','#7a4fc4','#1f6fb2','#b7791f','#c2417a','#138a8a'];
+const loadMn=()=>Promise.all([MN?MN:fetch('mn.json').then(r=>r.ok?r.json():{}).catch(()=>({})),MAP?MAP:fetch('map.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([a,b])=>{MN=a;MAP=b});
+const emo=s=>esc(s).replace(/(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/gu,'<span class="emo">$1</span>');
+function mnView(){
+  if(!view.deck.length)return '<p class="load">這裡還沒有字。</p>';
+  if(!MN){loadMn().then(()=>{if(view.tab==='mn')render()});return '<p class="load">聯想圖卡載入中…</p>'}
+  view.i=Math.min(view.i,view.deck.length-1);
+  const k=view.deck[view.i],w=W(k),m=MN[w.w];
+  const body=m?`<span class="mt">${esc(m.type)}</span><div class="mw en">${esc(w.w)}</div>${m.say?`<div class="say">「${esc(m.say)}」</div>`:''}<div class="parts">${m.parts.map(p=>`<div class="part"><span class="pic">${esc(p[2])}</span><span class="sg">${esc(p[0])}</span><span class="hz">${esc(p[1])}</span></div>`).join('')}</div><div class="story">${emo(m.story)}</div><div class="mnote">諧音只是記憶的鉤子，正確發音請按「發音」聽</div>`
+    :`<div class="mw en">${esc(w.w)}</div><p class="small">這個字的聯想圖卡還在製作中，先用單字卡練習。</p>`;
+  return `<div class="tools"><div class="seg"><button data-mzh="0" class="${!view.mzh?'on':''}">顯示中文</button><button data-mzh="1" class="${view.mzh?'on':''}">先遮中文</button></div><span class="src">Day ${w.d} ・ ${w.i+1}</span></div>
+  <div class="mn">${body}<button class="mnz${view.mzh&&!view.mshow?' hid':''}" data-mshow="1"><span class="pos">${esc(w.pos)}</span>${esc(w.zh)}</button><div class="ex en">${bold(w.ex)}</div><div class="zh2">${esc(w.exZh||'')}</div><div class="ctrl"><button class="btn" data-say="${esc(w.w)}">${speakSVG}發音</button><button class="btn" data-say="${esc(plain(w.ex))}">${speakSVG}念例句</button></div></div>
+  ${nav(view.deck.length,`<button class="btn bad" data-judge="0">不熟</button><button class="btn good" data-judge="1">記得</button>`).replace('點卡片或按空白鍵翻面，← → 換卡','先看圖和故事想意思，再看中文；← → 換卡')}`;
+}
+function mapView(){
+  if(!MAP){loadMn().then(()=>{if(view.tab==='map')render()});return '<p class="load">心智圖載入中…</p>'}
+  const d=D[view.day-1],m=MAP[String(d.day)];
+  if(!m)return '<p class="load">這一天的心智圖還在製作中。</p>';
+  const zh={};d.words.forEach(e=>zh[e.w]=e.zh.split('；')[0]);
+  const bs=m.branches.map((b,i)=>{const side=i%2?'right':'left',row=Math.floor(i/2)+1;return `<div class="mmb" data-side="${side}" style="--c:${BC[i%BC.length]};grid-column:${side==='left'?1:3};grid-row:${row}"><h3><span>${esc(b.emoji)}</span>${esc(b.name)}</h3><div class="mmws">${b.words.map(w=>`<button class="mmw" data-say="${esc(w)}"><b class="en">${esc(w)}</b><small>${esc(zh[w]||'')}</small></button>`).join('')}</div></div>`}).join('');
+  return `<div class="tools"><div class="seg"><button data-mapzh="1" class="${view.mapzh!==false?'on':''}">顯示中文</button><button data-mapzh="0" class="${view.mapzh===false?'on':''}">遮中文</button></div><span class="src">${d.words.length} 字分成 ${m.branches.length} 類</span></div>
+  <div class="mm${view.mapzh===false?' nozh':''}" id="mm"><svg></svg><div class="mmc"><span class="e">${esc(m.emoji)}</span><b>${esc(m.center)}</b></div>${bs}</div><p class="hint" style="text-align:center;margin:0">點單字聽發音；遮住中文自己回想意思</p>`;
+}
+let mmRO=null;
+function drawMap(){
+  const mm=$('#mm');if(!mm)return;
+  const draw=()=>{const svg=mm.querySelector('svg'),R=mm.getBoundingClientRect(),c=mm.querySelector('.mmc').getBoundingClientRect(),narrow=innerWidth<=760;
+    const cy=c.top+c.height/2-R.top;let out='';
+    mm.querySelectorAll('.mmb').forEach(b=>{const r=b.getBoundingClientRect(),col=getComputedStyle(b).getPropertyValue('--c').trim();
+      const by=r.top-R.top+22;let path;
+      if(narrow){const x=8,bx=r.left-R.left;path=`M${x} ${cy} L${x} ${by-14} Q${x} ${by} ${x+14} ${by} L${bx} ${by}`}
+      else{const left=b.dataset.side==='left',bx=left?r.right-R.left:r.left-R.left,sx=left?c.left-R.left+6:c.right-R.left-6,mx=(sx+bx)/2;path=`M${sx} ${cy} C${mx} ${cy} ${mx} ${by} ${bx} ${by}`}
+      out+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`});
+    svg.innerHTML=out};
+  requestAnimationFrame(draw);
+  if(mmRO)mmRO.disconnect();if(window.ResizeObserver){mmRO=new ResizeObserver(draw);mmRO.observe(mm)}
+}
 function judge(ok){
   const k=view.deck[view.i];
   if(!ok){S.wrong[k]=(S.wrong[k]||0)+1;S.streak[k]=0}
   else if(S.wrong[k]!=null){S.streak[k]=(S.streak[k]||0)+1;if(S.streak[k]>=3){delete S.wrong[k];delete S.streak[k]}}
   save();wrongList();
-  if(view.i<view.deck.length-1){view.i++;view.flip=false}
+  if(view.i<view.deck.length-1){view.i++;view.flip=false;view.mshow=false}
   else if(view.src==='day'&&!S.done[view.day]){S.done[view.day]=true;save();ribbon()}
   render();
 }
-function move(n){const len=view.tab==='sent'?(D[view.day-1].sentences||[]).length:view.deck.length;view.i=(view.i+n+len)%len;view.flip=false;render()}
+function move(n){view.mshow=false;const len=view.tab==='sent'?(D[view.day-1].sentences||[]).length:view.deck.length;view.i=(view.i+n+len)%len;view.flip=false;render()}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,.card,td span');if(!t)return;
   const ds=t.dataset;
   if(ds.say!=null){e.stopPropagation();speak(ds.say);return}
+  if(ds.mshow!=null){if(t.classList.contains('hid')){view.mshow=true;t.classList.remove('hid')}return}
+  if(ds.mzh!=null){view.mzh=ds.mzh==='1';view.mshow=false;render();return}
+  if(ds.mapzh!=null){view.mapzh=ds.mapzh==='1';render();return}
   if(t.id==='card'){view.flip=!view.flip;t.classList.toggle('flip',view.flip);return}
   if(ds.go){open('day',[+ds.go]);return}
   if(t.id==='rev'){open('rev',reviewDays(todayDay()));return}
   if(t.id==='wgo'){if(Object.keys(S.wrong).length)open('wrong',[0]);return}
   if(t.id==='mixgo'){open('mix',[0]);return}
-  if(ds.tab){view.tab=ds.tab;view.i=0;view.flip=false;render();return}
+  if(ds.tab){const keep=['word','mn'].includes(view.tab)&&['word','mn'].includes(ds.tab);view.tab=ds.tab;if(!keep)view.i=0;view.flip=false;view.mshow=false;render();if(keep)$('#desk').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(ds.mode){view.mode=ds.mode;view.flip=false;render();return}
   if(ds.mv){move(+ds.mv);return}
   if(ds.judge){judge(ds.judge==='1');return}
@@ -370,7 +447,8 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  if(view.tab!=='word'&&view.tab!=='sent')return;
+  if(view.tab!=='word'&&view.tab!=='sent'&&view.tab!=='mn')return;
+  if(view.tab==='mn'&&e.key===' ')return;
   if(e.key===' '){e.preventDefault();view.flip=!view.flip;const c=$('#card');c&&c.classList.toggle('flip',view.flip)}
   else if(e.key==='ArrowRight')move(1);else if(e.key==='ArrowLeft')move(-1);
 });
